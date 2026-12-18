@@ -163,27 +163,24 @@ func (d *DLA) updateDimensions(w, h uint16) {
 	d.canvas = widgets.NewCanvas(w, h)
 }
 
-func Run() {
-	dla := NewDLA()
-	limoni.Run(func(f *limoni.Frame, ev *limoni.Event) bool {
-		ret := dla.handleInput(ev)
-		area := f.Area()
+func (d *DLA) Run(f *limoni.Frame, ev *limoni.Event) bool {
+	ret := d.handleInput(ev)
+	area := f.Area()
 
-		if dla.state == Ready {
-			dla.updateDimensions(area.Width, area.Height)
-			dla.state = Running
-			go dla.update()
-		}
-		
-		if dla.state != NotReady {
-			dla.draw(f)
-		} else {
-		header := limoni.NewBlock().
-			WithTitle(" Press space to start ").
-			WithTitleAlign(limoni.AlignCenter).
-			WithBorderStyle(limoni.Fg(limoni.RGB(255, 215, 0)))
-		  f.RenderWidget(header, area)
-		}
-		return ret
-	}, limoni.WithFPS(60));
+	if d.state == Ready {
+		d.updateDimensions(area.Width, area.Height)
+		d.state = Running
+		go d.update()
+	}
+
+	if d.state != NotReady {
+		d.draw(f)
+	} else {
+	header := limoni.NewBlock().
+		WithTitle(" Press space to start ").
+		WithTitleAlign(limoni.AlignCenter).
+		WithBorderStyle(limoni.Fg(limoni.RGB(255, 215, 0)))
+	  f.RenderWidget(header, area)
+	}
+	return ret
 }
