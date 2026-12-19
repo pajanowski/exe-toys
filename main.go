@@ -7,35 +7,38 @@ import (
 	// "github.com/thebanri/limoni/widgets"
 )
 
-type Scene int
-
-const (
-	Picker = iota
-	DLA
-)
-
+type ExeToysState struct {
+	picker Picker
+}
 
 func main() {
 	dla := dla.NewDLA();
-	currentScene := Picker
+	state := ExeToysState{
+		picker: NewPicker(),
+	}
+	currentScene := "Picker"
 	limoni.Run(func(f *limoni.Frame, ev *limoni.Event) bool {
+		currentScene = state.picker.GetScene()
 		if ev != nil && ev.Type == limoni.EventKey {
 			switch ev.Key.Ch {
 			case 'd':
-				currentScene = DLA 
+				currentScene = "DLA"
 			case 'p':
-				currentScene = Picker
+				state.picker.Reset()
 			}
 		}
-		if currentScene == DLA {
-		  return dla.Run(f, ev);
+		if currentScene == "DLA" {
+			exitDla := !dla.Run(f, ev);
+			if exitDla {
+				state.picker.Reset()
+			}
+			return true
 		} else {
 			header := limoni.NewBlock().
-				WithTitle(" Press D to start DLA").
 				WithTitleAlign(limoni.AlignCenter).
 				WithBorderStyle(limoni.Fg(limoni.RGB(255, 215, 0)))
 			f.RenderWidget(header, f.Area())
-			return true
+			return state.picker.Picker(f, ev, header.Inner(f.Area()))
 		}
 	}, limoni.WithFPS(60));
 }

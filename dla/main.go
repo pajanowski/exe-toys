@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/thebanri/limoni"
+	"github.com/thebanri/limoni/core/cell"
 	"github.com/thebanri/limoni/widgets"
 )
 
@@ -64,7 +65,7 @@ func NewDLA() DLA {
 		height: h,
 
 		// still want to init width and height once we get the frame
-		state: NotReady,
+		state: Ready,
 	}
 }
 
@@ -138,7 +139,7 @@ func (d *DLA) handleInput(ev *limoni.Event) bool {
 	return true
 }
 
-func (d *DLA) draw(f *limoni.Frame) {
+func (d *DLA) draw(f *limoni.Frame, area cell.Rect) {
 	red := limoni.Fg(limoni.RGB(255, 0, 0))
 	// cyan  := limoni.Fg(limoni.RGB(0, 255, 255))
 	// for _, walker := range d.walker {
@@ -149,7 +150,7 @@ func (d *DLA) draw(f *limoni.Frame) {
 		d.canvas.Set(settled.x, settled.y, red)
 	}
 	d.settledLock.RUnlock()
-	f.RenderWidget(d.canvas, f.Area())
+	f.RenderWidget(d.canvas, area)
 	d.canvas.Reset(d.width, d.height)
 }
 
@@ -166,7 +167,13 @@ func (d *DLA) updateDimensions(w, h uint16) {
 func (d *DLA) Run(f *limoni.Frame, ev *limoni.Event) bool {
 	ret := d.handleInput(ev)
 	area := f.Area()
-
+	header := limoni.NewBlock().
+		WithTitleAlign(limoni.AlignCenter).
+		WithBorderStyle(limoni.Fg(limoni.RGB(255, 215, 0)))
+	if d.state == NotReady {
+		header = header.WithTitle(" Press space to start ")
+	}
+	f.RenderWidget(header, area)
 	if d.state == Ready {
 		d.updateDimensions(area.Width, area.Height)
 		d.state = Running
@@ -174,13 +181,7 @@ func (d *DLA) Run(f *limoni.Frame, ev *limoni.Event) bool {
 	}
 
 	if d.state != NotReady {
-		d.draw(f)
-	} else {
-	header := limoni.NewBlock().
-		WithTitle(" Press space to start ").
-		WithTitleAlign(limoni.AlignCenter).
-		WithBorderStyle(limoni.Fg(limoni.RGB(255, 215, 0)))
-	  f.RenderWidget(header, area)
+		d.draw(f, header.Inner(area))
 	}
 	return ret
 }
