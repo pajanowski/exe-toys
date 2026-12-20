@@ -1,7 +1,13 @@
 package main
 
 import (
+	"io/fs"
+	"os"
+	"plugin"
+
+
 	"exe-toys/dla"
+	"exe-toys/shared"
 
 	"github.com/thebanri/limoni"
 	// "github.com/thebanri/limoni/widgets"
@@ -11,11 +17,32 @@ type ExeToysState struct {
 	picker Picker
 }
 
+func (e *ExeToysState) loadPlugins() {
+	matches, _ := fs.Glob(os.DirFS("./build"), "*.so")
+	for _, match := range matches {
+		pluginMatch := "./build/" + match
+		plugin, err := plugin.Open(pluginMatch)
+		if err != nil {
+			panic(err)
+		}
+		toyInit, err := plugin.Lookup("Init")
+		if err != nil {
+			panic(err)
+		}
+
+		toyInitFunc := toyInit.(func() shared.Toy)
+		var toy shared.Toy = toyInitFunc()
+		e.picker.items = append(e.picker.items, toy.GetName())
+		e.picker.drawItems = append(e.picker.drawItems, toy.GetName())
+	}
+  }
+
 func main() {
 	dla := dla.NewDLA();
 	state := ExeToysState{
 		picker: NewPicker(),
 	}
+	state.loadPlugins()
 	currentScene := "Picker"
 	limoni.Run(func(f *limoni.Frame, ev *limoni.Event) bool {
 		currentScene = state.picker.GetScene()

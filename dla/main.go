@@ -1,6 +1,7 @@
 package dla
 
 import (
+	"exe-toys/shared"
 	"math/rand/v2"
 	"sync"
 	"time"
@@ -67,6 +68,11 @@ func NewDLA() DLA {
 		// still want to init width and height once we get the frame
 		state: Ready,
 	}
+}
+
+func Init() shared.Toy {
+	ret := NewDLA()
+	return &ret
 }
 
 func (d *DLA) update() {
@@ -184,4 +190,8 @@ func (d *DLA) Run(f *limoni.Frame, ev *limoni.Event) bool {
 		d.draw(f, header.Inner(area))
 	}
 	return ret
+}
+
+func (d *DLA) GetName() string {
+	return "DLA"
 }
