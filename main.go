@@ -15,6 +15,7 @@ import (
 
 type ExeToysState struct {
 	picker Picker
+	plugins map[string]shared.Toy
 }
 
 func (e *ExeToysState) loadPlugins() {
@@ -34,6 +35,7 @@ func (e *ExeToysState) loadPlugins() {
 		var toy shared.Toy = toyInitFunc()
 		e.picker.items = append(e.picker.items, toy.GetName())
 		e.picker.drawItems = append(e.picker.drawItems, toy.GetName())
+		e.plugins[toy.GetName()] = toy
 	}
   }
 
@@ -41,6 +43,7 @@ func main() {
 	dla := dla.NewDLA();
 	state := ExeToysState{
 		picker: NewPicker(),
+		plugins: make(map[string]shared.Toy),
 	}
 	state.loadPlugins()
 	currentScene := "Picker"
@@ -61,6 +64,10 @@ func main() {
 			}
 			return true
 		} else {
+			toy, ok := state.plugins[currentScene]
+			if ok {
+			  return toy.Run(f, ev)
+			}
 			header := limoni.NewBlock().
 				WithTitleAlign(limoni.AlignCenter).
 				WithBorderStyle(limoni.Fg(limoni.RGB(255, 215, 0)))
